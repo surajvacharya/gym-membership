@@ -1,0 +1,21 @@
+const express = require('express');
+const { register, login, me, updateMe, listMembers } = require('../controllers/authController');
+const memberships = require('../controllers/membershipController');
+const { protect, adminOnly } = require('../middleware/auth');
+const router = express.Router();
+
+router.post('/auth/register', register);
+router.post('/auth/login', login);
+router.get('/auth/me', protect, me);
+router.patch('/auth/me', protect, updateMe);
+router.get('/plans', memberships.listPlans);
+router.get('/admin/stats', protect, adminOnly, memberships.stats);
+router.get('/admin/members', protect, adminOnly, listMembers);
+router.get('/memberships', protect, memberships.list);
+router.post('/memberships', protect, memberships.create);
+router.get('/memberships/:id', protect, memberships.get);
+router.put('/memberships/:id', protect, memberships.updatePlan);
+router.post('/memberships/:id/renew', protect, memberships.renew);
+router.patch('/memberships/:id/status', protect, adminOnly, memberships.updateStatus);
+router.delete('/memberships/:id', protect, memberships.remove);
+module.exports = router;

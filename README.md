@@ -58,7 +58,7 @@ Open the URL Vite prints (usually `http://localhost:5173`). To point the client 
 | GET | `/api/admin/members` | Admin | List member accounts |
 | GET | `/api/admin/stats` | Admin | Get member and membership counts |
 
-Membership plans: `monthly` ($35), `quarterly` ($90), and `annual` ($300). New membership requests start with `pending` status.
+Membership plans: `monthly` (₹2,999), `quarterly` (₹7,999), and `annual` (₹24,999). New membership requests start with `pending` status.
 
 ## Test APIs with Postman
 

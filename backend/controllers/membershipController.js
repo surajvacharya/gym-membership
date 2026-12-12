@@ -1,7 +1,7 @@
 const plans = [
-  { id: 'monthly', name: 'Monthly', durationDays: 30, price: 35 },
-  { id: 'quarterly', name: 'Quarterly', durationDays: 90, price: 90 },
-  { id: 'annual', name: 'Annual', durationDays: 365, price: 300 }
+  { id: 'monthly', name: 'Monthly', durationDays: 30, price: 2999 },
+  { id: 'quarterly', name: 'Quarterly', durationDays: 90, price: 7999 },
+  { id: 'annual', name: 'Annual', durationDays: 365, price: 24999 }
 ];
 const memberships = [];
 let nextId = 1;

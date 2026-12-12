@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import api from './services/api';
 import './style.css';
 
-const money = n => `$${Number(n).toFixed(0)}`;
+const money = n => `₹${Number(n).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 const readStoredUser = () => {
   try {
     const parsed = JSON.parse(localStorage.getItem('gym-user'));

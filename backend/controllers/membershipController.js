@@ -20,9 +20,13 @@ function list(req, res) {
   res.json(rows);
 }
 function create(req, res) {
-  const plan = plans.find(p => p.id === req.body.planId);
+  const { planId } = req.body || {};
+  const plan = plans.find(p => p.id === planId);
   if (!plan) return res.status(400).json({ message: 'Select monthly, quarterly or annual plan' });
-  const membership = { id: nextId++, memberId: req.user.id, memberName: req.user.name, memberEmail: req.user.email, planId: plan.id, planName: plan.name, price: plan.price, status: 'pending', createdAt: new Date().toISOString() };
+  const currentUser = require('./authController').users.find(u => u.id === req.user.id);
+  const memberName = currentUser?.name || req.user.name;
+  const memberEmail = currentUser?.email || req.user.email;
+  const membership = { id: nextId++, memberId: req.user.id, memberName, memberEmail, planId: plan.id, planName: plan.name, price: plan.price, status: 'pending', createdAt: new Date().toISOString() };
   memberships.unshift(membership);
   res.status(201).json(membership);
 }
@@ -35,8 +39,9 @@ function get(req, res) {
 function updateStatus(req, res) {
   const m = memberships.find(x => x.id === Number(req.params.id));
   if (!m) return res.status(404).json({ message: 'Membership not found' });
-  if (!['active', 'rejected', 'expired'].includes(req.body.status)) return res.status(400).json({ message: 'Status must be active, rejected or expired' });
-  m.status = req.body.status;
+  const { status } = req.body || {};
+  if (!['active', 'rejected', 'expired'].includes(status)) return res.status(400).json({ message: 'Status must be active, rejected or expired' });
+  m.status = status;
   m.updatedAt = new Date().toISOString();
   res.json(m);
 }
@@ -45,7 +50,8 @@ function updatePlan(req, res) {
   if (!m) return res.status(404).json({ message: 'Membership not found' });
   if (req.user.role !== 'admin' && m.memberId !== req.user.id) return res.status(403).json({ message: 'You can only update your memberships' });
   if (m.status !== 'pending') return res.status(409).json({ message: 'Only pending memberships can change plan' });
-  const plan = plans.find(p => p.id === req.body.planId);
+  const { planId } = req.body || {};
+  const plan = plans.find(p => p.id === planId);
   if (!plan) return res.status(400).json({ message: 'Select monthly, quarterly or annual plan' });
   m.planId = plan.id; m.planName = plan.name; m.price = plan.price; m.updatedAt = new Date().toISOString();
   res.json(m);
@@ -55,7 +61,9 @@ function renew(req, res) {
   if (!m) return res.status(404).json({ message: 'Membership not found' });
   if (req.user.role !== 'admin' && m.memberId !== req.user.id) return res.status(403).json({ message: 'You can only renew your memberships' });
   const plan = plans.find(p => p.id === m.planId);
-  const renewal = { id: nextId++, memberId: m.memberId, memberName: m.memberName, memberEmail: m.memberEmail, planId: plan.id, planName: plan.name, price: plan.price, status: 'pending', createdAt: new Date().toISOString(), renewalOf: m.id };
+  if (!plan) return res.status(400).json({ message: 'Membership plan is no longer available' });
+  const currentUser = require('./authController').users.find(u => u.id === m.memberId);
+  const renewal = { id: nextId++, memberId: m.memberId, memberName: currentUser?.name || m.memberName, memberEmail: currentUser?.email || m.memberEmail, planId: plan.id, planName: plan.name, price: plan.price, status: 'pending', createdAt: new Date().toISOString(), renewalOf: m.id };
   memberships.unshift(renewal);
   res.status(201).json(renewal);
 }

@@ -1,11 +1,13 @@
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, 'dist');
+const indexFile = path.join(root, 'index.html');
+const runtimeApiUrl = (process.env.VITE_API_URL || process.env.API_URL || '').trim();
 const mime = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -35,12 +37,22 @@ const server = createServer(async (req, res) => {
 
   let file = candidate;
   try {
-    if (!(await stat(file)).isFile()) file = path.join(root, 'index.html');
+    if (!(await stat(file)).isFile()) file = indexFile;
   } catch {
-    file = path.join(root, 'index.html');
+    file = indexFile;
   }
 
   try {
+    if (file === indexFile && runtimeApiUrl) {
+      const html = await readFile(indexFile, 'utf8');
+      const script = `<script>window.__API_URL__=${JSON.stringify(runtimeApiUrl).replace(/</g, '\\u003c')};</script>`;
+      const body = Buffer.from(html.includes('</head>') ? html.replace('</head>', `${script}</head>`) : `${script}${html}`);
+      res.writeHead(200, { 'Content-Type': mime['.html'], 'Content-Length': body.length });
+      if (req.method === 'HEAD') res.end();
+      else res.end(body);
+      return;
+    }
+
     const info = await stat(file);
     res.writeHead(200, {
       'Content-Type': mime[path.extname(file)] || 'application/octet-stream',
